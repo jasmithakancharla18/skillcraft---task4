@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef2f3;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input[type="text"], input[type="datetime-local"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background-color: #28a745;
+      color: white;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #f9f9f9;
+      margin-bottom: 10px;
+      padding: 15px;
+      border-left: 5px solid #007bff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 8px;
+      transition: 0.3s ease;
+    }
+    li.completed {
+      text-decoration: line-through;
+      color: #888;
+      border-left-color: #28a745;
+    }
+    .actions button {
+      margin-left: 5px;
+      background-color: #007bff;
+    }
+    .actions .delete {
+      background-color: #dc3545;
+    }
+    .actions .edit {
+      background-color: #ffc107;
+      color: black;
+    }
+    .actions .complete {
+      background-color: #17a2b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📋 To-Do List</h1>
+    <form id="taskForm">
+      <input type="text" id="taskInput" placeholder="Enter your task..." required />
+      <input type="datetime-local" id="taskDateTime" required />
+      <button type="submit">Add Task</button>
+    </form>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+
+      tasks.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        if (task.completed) li.classList.add("completed");
+
+        const taskContent = document.createElement("div");
+        taskContent.innerHTML = `<strong>${task.text}</strong><br><small>Due: ${new Date(task.datetime).toLocaleString()}</small>`;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        actions.innerHTML = `
+          <button class="complete" onclick="toggleComplete(${index})">✔</button>
+          <button class="edit" onclick="editTask(${index})">✏</button>
+          <button class="delete" onclick="deleteTask(${index})">🗑</button>
+        `;
+
+        li.appendChild(taskContent);
+        li.appendChild(actions);
+        taskList.appendChild(li);
+      });
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const text = document.getElementById("taskInput").value.trim();
+      const datetime = document.getElementById("taskDateTime").value;
+
+      if (!text || !datetime) {
+        alert("Please enter both task and date/time.");
+        return;
+      }
+
+      tasks.push({ text, datetime, completed: false });
+      saveTasks();
+      renderTasks();
+
+      document.getElementById("taskForm").reset();
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      if (confirm("Are you sure you want to delete this task?")) {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function editTask(index) {
+      const newText = prompt("Edit your task:", tasks[index].text);
+      if (newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    document.getElementById("taskForm").addEventListener("submit", addTask);
+    renderTasks();
+  </script>
+</body>
+</html>
